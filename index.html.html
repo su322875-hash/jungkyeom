@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#04080f">
+<title>JUNGKYEOM FINANCIAL partners</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#04080f;--navy2:#0a1628;--navy3:#0d1f3c;
+  --gold:#c9a84c;--gold2:#f0d060;--gold3:#8b6914;
+  --silver:#b8c4d4;--silver2:#e8edf5;
+  --border:rgba(180,145,60,.18);--border2:rgba(180,145,60,.38);
+  --text:rgba(220,215,200,.92);--text2:rgba(160,155,140,.7);--text3:rgba(180,145,60,.8);
+  --red:#e74c3c;--green:#2ecc71;--blue:#5dade2;--purple:#9b59b6;
+}
+body{background:var(--navy);font-family:'Noto Sans KR',sans-serif;color:var(--text);min-height:100vh;overflow:hidden}
+#canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ══════════════════════════════
+   SCENE 공통
+══════════════════════════════ */
+.scene{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:10;transition:opacity .9s ease}
+.scene.hidden{opacity:0;pointer-events:none}
+
+/* ══════════════════════════════
+   SCENE 1 — 인트로
+══════════════════════════════ */
+.s1{background:radial-gradient(ellipse at center,#0a1628 0%,#04080f 70%)}
+.glow-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 50%,rgba(180,140,60,.07) 0%,transparent 70%);z-index:0}
+.lines{position:absolute;inset:0;overflow:hidden;z-index:0}
+.line{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,165,80,.25),transparent);animation:lineScan 8s ease-in-out infinite;opacity:0}
+.line:nth-child(1){top:20%;animation-delay:0s}.line:nth-child(2){top:40%;animation-delay:1.5s}.line:nth-child(3){top:60%;animation-delay:3s}.line:nth-child(4){top:80%;animation-delay:4.5s}
+@keyframes lineScan{0%{opacity:0;transform:scaleX(0)}20%{opacity:1}50%{opacity:.4}80%{opacity:1}100%{opacity:0}}
+.corner{position:absolute;width:40px;height:40px;z-index:3;opacity:.5}
+.corner-tl{top:32px;left:32px;border-top:1px solid rgba(180,145,60,.6);border-left:1px solid rgba(180,145,60,.6)}
+.corner-tr{top:32px;right:32px;border-top:1px solid rgba(180,145,60,.6);border-right:1px solid rgba(180,145,60,.6)}
+.corner-bl{bottom:32px;left:32px;border-bottom:1px solid rgba(180,145,60,.6);border-left:1px solid rgba(180,145,60,.6)}
+.corner-br{bottom:32px;right:32px;border-bottom:1px solid rgba(180,145,60,.6);border-right:1px solid rgba(180,145,60,.6)}
+.logo-wrap{position:relative;z-index:2;text-align:center;animation:introReveal 1.8s cubic-bezier(.16,1,.3,1) both}
+@keyframes introReveal{0%{opacity:0;transform:translateY(40px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.monogram{font-family:'Cinzel',serif;font-size:clamp(72px,12vw,130px);font-weight:900;letter-spacing:-4px;line-height:1;background:linear-gradient(135deg,#8b6914 0%,#c9a84c 25%,#f0d060 50%,#c9a84c 75%,#8b6914 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px rgba(200,165,60,.4));animation:shimmer 4s ease-in-out infinite;background-size:200% auto}
+@keyframes shimmer{0%{background-position:0% center}50%{background-position:100% center}100%{background-position:0% center}}
+.divider{display:flex;align-items:center;gap:16px;margin:18px auto 20px;width:min(480px,85vw);opacity:0;animation:fadeUp .8s .9s ease both}
+.divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(180,145,60,.7),transparent)}
+.divider-diamond{width:6px;height:6px;background:linear-gradient(135deg,#c9a84c,#f0d060);transform:rotate(45deg);box-shadow:0 0 10px rgba(200,165,60,.8)}
+.company-name{font-family:'Cinzel',serif;font-size:clamp(22px,4.5vw,52px);font-weight:600;letter-spacing:clamp(6px,1.5vw,18px);background:linear-gradient(180deg,#e8edf5 0%,#b8c4d4 50%,#8090a8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0;animation:fadeUp .8s .6s ease both}
+.s1-sub{font-size:clamp(10px,1.8vw,16px);font-weight:300;letter-spacing:clamp(4px,1.2vw,12px);color:rgba(180,155,100,.85);text-transform:uppercase;margin-top:10px;opacity:0;animation:fadeUp .8s 1.1s ease both}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+.enter-wrap{margin-top:52px;position:relative;z-index:2;opacity:0;animation:fadeUp .8s 1.5s ease both;display:flex;flex-direction:column;align-items:center;gap:16px}
+.enter-btn{position:relative;overflow:hidden;background:transparent;border:1px solid rgba(180,145,60,.6);color:rgba(200,165,80,.9);font-family:'Cinzel',serif;font-size:13px;font-weight:600;letter-spacing:6px;padding:14px 48px;cursor:pointer;text-transform:uppercase;transition:all .4s ease}
+.enter-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(180,145,60,.15),rgba(180,145,60,.05));transform:translateX(-100%);transition:transform .4s ease}
+.enter-btn:hover::before{transform:translateX(0)}
+.enter-btn:hover{border-color:rgba(200,165,80,.9);color:#f0d060;box-shadow:0 0 30px rgba(180,145,60,.25);letter-spacing:8px}
+.scroll-arrow{width:1px;height:40px;background:linear-gradient(to bottom,rgba(180,145,60,.6),transparent);animation:scrollDown 1.5s ease-in-out infinite}
+@keyframes scrollDown{0%{transform:scaleY(0);transform-origin:top;opacity:0}50%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);transform-origin:bottom;opacity:0}}
+
+/* ══════════════════════════════
+   SCENE 2 — 이름
+══════════════════════════════ */
+.s2{background:var(--navy);z-index:20;opacity:0;pointer-events:none;transition:opacity .8s ease}
+.s2.active{opacity:1;pointer-events:auto}
+.name-glow{position:absolute;inset:0;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(160,120,40,.12) 0%,transparent 70%)}
+.name-line{position:absolute;left:50%;transform:translateX(-50%);height:1px;background:linear-gradient(90deg,transparent,rgba(180,145,60,.5),rgba(200,165,80,.8),rgba(180,145,60,.5),transparent);width:0;transition:width 1s ease}
+.name-line.top{top:calc(50% - 80px)}.name-line.bottom{bottom:calc(50% - 80px)}
+.name-line.expand{width:min(500px,70vw)}
+.name-kr{font-family:'Noto Serif KR',serif;font-size:clamp(56px,10vw,120px);font-weight:700;letter-spacing:20px;background:linear-gradient(135deg,#8b6914 0%,#c9a84c 30%,#f5e070 50%,#c9a84c 70%,#8b6914 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200% auto;position:relative;z-index:2;opacity:0;transform:scale(.9);transition:opacity .8s ease,transform .8s cubic-bezier(.16,1,.3,1)}
+.name-kr.show{opacity:1;transform:scale(1);animation:nameShimmer 3s ease-in-out infinite}
+@keyframes nameShimmer{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+.name-sub2{font-family:'Cinzel',serif;font-size:clamp(9px,1.4vw,13px);letter-spacing:clamp(5px,1.5vw,12px);color:rgba(180,155,100,.6);margin-top:20px;text-transform:uppercase;opacity:0;transition:opacity .8s .4s ease;text-align:center}
+.name-sub2.show{opacity:1}
+
+/* ══════════════════════════════
+   SCENE 3 — 고객 관리 앱
+══════════════════════════════ */
+.s3{background:var(--navy);z-index:30;opacity:0;pointer-events:none;transition:opacity 1s ease;overflow-y:auto;overflow-x:hidden;align-items:stretch;justify-content:flex-start;display:none}
+.s3.active{opacity:1;pointer-events:auto;display:flex;flex-direction:column}
+
+/* 헤더 */
+.app-header{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-shrink:0}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 10px}
+.header-logo{display:flex;align-items:center;gap:10px}
+.header-jk{font-family:'Cinzel',serif;font-size:22px;font-weight:900;background:linear-gradient(135deg,#c9a84c,#f0d060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header-title{font-family:'Cinzel',serif;font-size:12px;font-weight:600;letter-spacing:2px;color:var(--silver)}
+.header-sub{font-size:9px;letter-spacing:2px;color:var(--text3)}
+.header-btns{display:flex;gap:7px;align-items:center}
+.icon-btn{background:rgba(180,145,60,.1);border:1px solid var(--border);color:var(--gold);border-radius:8px;width:34px;height:34px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.icon-btn:hover{background:rgba(180,145,60,.2)}
+.header-stat{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
+.hstat{background:rgba(180,145,60,.07);border:1px solid var(--border);border-radius:8px;padding:5px 11px;font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px}
+.hstat strong{color:var(--gold2);font-size:13px;font-weight:700}
+.search-wrap{padding:0 16px 10px}
+.search-input{width:100%;background:rgba(180,145,60,.06);border:1px solid var(--border);border-radius:20px;color:var(--text);padding:9px 16px;font-size:13px;outline:none;font-family:inherit;transition:border-color .2s}
+.search-input::placeholder{color:rgba(180,145,60,.3)}
+.search-input:focus{border-color:var(--border2);background:rgba(180,145,60,.1)}
+
+/* 뷰 탭 */
+.view-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--navy2);flex-shrink:0}
+.vtab{flex:1;background:none;border:none;color:var(--text2);font-size:12px;font-weight:600;padding:10px 4px;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:1px}
+.vtab.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(180,145,60,.06)}
+
+/* 필터 */
+.filter-tabs{display:flex;gap:6px;padding:10px 16px 4px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.filter-tabs::-webkit-scrollbar{display:none}
+.ftab{flex-shrink:0;background:transparent;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.ftab.active{background:rgba(180,145,60,.15);border-color:var(--gold);color:var(--gold)}
+.list-meta{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 4px;font-size:11px;color:var(--text2);flex-shrink:0}
+.sort-btns{display:flex;gap:4px}
+.sort-btn{background:none;border:none;font-size:11px;color:var(--text2);cursor:pointer;padding:3px 8px;border-radius:6px;font-family:inherit;transition:all .15s}
+.sort-btn.active{color:var(--gold);background:rgba(180,145,60,.1)}
+
+/* 카드 */
+.list-area{padding:8px 16px 100px;flex:1;overflow-y:auto}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.c-card{background:var(--navy2);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;cursor:pointer;transition:all .2s;overflow:hidden}
+.c-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.c-card-top{padding:13px 15px 10px;display:flex;align-items:flex-start;gap:11px}
+.c-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold3),var(--gold));color:#04080f;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Cinzel',serif}
+.c-avatar.db{background:linear-gradient(135deg,#1a4a7a,var(--blue))}
+.c-avatar.ref{background:linear-gradient(135deg,#4a1a7a,var(--purple))}
+.c-info{flex:1;min-width:0}
+.c-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+.c-name{font-size:15px;font-weight:700;color:var(--silver2)}
+.s-badge{font-size:9px;font-weight:700;border-radius:10px;padding:2px 7px;border:1px solid;flex-shrink:0}
+.s-상담예정{background:rgba(212,172,13,.12);color:#d4ac0d;border-color:rgba(212,172,13,.3)}
+.s-진행중{background:rgba(93,173,226,.12);color:var(--blue);border-color:rgba(93,173,226,.3)}
+.s-계약완료{background:rgba(46,204,113,.12);color:var(--green);border-color:rgba(46,204,113,.3)}
+.s-보류{background:rgba(140,155,180,.08);color:rgba(140,155,180,.6);border-color:rgba(140,155,180,.2)}
+.type-badge{font-size:9px;font-weight:700;border-radius:10px;padding:2px 7px;border:1px solid}
+.type-db{background:rgba(93,173,226,.1);color:var(--blue);border-color:rgba(93,173,226,.25)}
+.type-ref{background:rgba(155,89,182,.1);color:var(--purple);border-color:rgba(155,89,182,.25)}
+.c-sub{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.c-dot{color:var(--border)}
+.c-ref-row{font-size:11px;color:rgba(155,89,182,.8);margin-top:4px;display:flex;align-items:center;gap:4px}
+.c-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.c-tag{font-size:10px;background:rgba(180,145,60,.1);color:var(--gold);border:1px solid rgba(180,145,60,.2);border-radius:5px;padding:2px 7px;font-weight:600}
+.billing-box{margin:0 12px 10px;background:rgba(180,145,60,.06);border:1px solid rgba(180,145,60,.25);border-radius:8px;padding:9px 12px;display:flex;flex-wrap:wrap}
+.billing-item{flex:1;min-width:110px;display:flex;flex-direction:column;gap:2px;padding:3px 8px 3px 0;border-right:1px solid rgba(180,145,60,.15)}
+.billing-item:last-child{border-right:none;padding-left:8px;padding-right:0}
+.billing-label{font-size:9px;color:var(--text3);letter-spacing:1px;font-weight:700;text-transform:uppercase}
+.billing-val{font-size:13px;font-weight:700;color:var(--gold2)}
+.billing-val.account{font-size:11px;letter-spacing:1px;color:var(--silver)}
+.c-footer{padding:7px 15px;background:rgba(180,145,60,.03);border-top:1px solid var(--border);display:flex;align-items:center;font-size:11px;color:var(--text2);gap:10px;flex-wrap:wrap}
+.dday{font-weight:700;color:var(--gold);margin-left:2px}
+.dday.urgent{color:var(--red)}
+
+/* 소개 관계도 */
+.ref-view{padding:16px 16px 100px;display:none;flex:1;overflow-y:auto}
+.ref-view.show{display:block}
+.ref-group{background:var(--navy2);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.ref-group-header{padding:12px 16px;background:rgba(155,89,182,.08);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.ref-group-name{font-size:14px;font-weight:700;color:var(--silver2)}
+.ref-group-count{font-size:10px;background:rgba(155,89,182,.15);color:var(--purple);border:1px solid rgba(155,89,182,.3);border-radius:10px;padding:2px 8px;font-weight:700}
+.ref-source{font-size:10px;color:var(--text2);margin-left:auto;letter-spacing:1px}
+.ref-children{padding:8px 0}
+.ref-child{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(180,145,60,.06);cursor:pointer;transition:background .15s}
+.ref-child:last-child{border-bottom:none}
+.ref-child:hover{background:rgba(180,145,60,.05)}
+.ref-tree-icon{color:rgba(155,89,182,.5);font-size:13px;flex-shrink:0}
+.ref-child-name{font-size:13px;font-weight:600;color:var(--silver2);flex:1}
+.ref-child-info{font-size:11px;color:var(--text2)}
+
+/* FAB */
+.fab{position:fixed;bottom:28px;right:20px;width:54px;height:54px;background:linear-gradient(135deg,var(--gold3),var(--gold),var(--gold2));border:none;border-radius:50%;color:#04080f;font-size:26px;cursor:pointer;box-shadow:0 4px 20px rgba(180,145,60,.5);display:flex;align-items:center;justify-content:center;z-index:90;transition:all .2s;font-weight:700}
+.fab:active{transform:scale(.92)}
+
+/* 오버레이 + 패널 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.show{opacity:1;pointer-events:auto}
+.panel{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);border-radius:20px 20px 0 0;border-top:1px solid var(--border);z-index:201;max-height:93vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.panel.show{transform:translateY(0)}
+.panel-handle{width:36px;height:3px;background:var(--border2);border-radius:2px;margin:12px auto 4px}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 12px;border-bottom:1px solid var(--border)}
+.panel-title{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--gold)}
+.panel-close{background:rgba(180,145,60,.1);border:1px solid var(--border);width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+
+/* 상세 */
+.d-top{padding:20px 18px 14px;text-align:center}
+.d-avatar{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--gold3),var(--gold));color:#04080f;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-family:'Cinzel',serif}
+.d-avatar.db{background:linear-gradient(135deg,#1a4a7a,var(--blue))}
+.d-avatar.ref{background:linear-gradient(135deg,#4a1a7a,var(--purple))}
+.d-name{font-size:21px;font-weight:700;color:var(--silver2)}
+.d-badges{display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.d-billing{margin:0 16px 14px;background:rgba(180,145,60,.08);border:1px solid rgba(180,145,60,.35);border-radius:10px;padding:14px}
+.d-billing-title{font-size:10px;color:var(--text3);letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:10px}
+.d-billing-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.d-billing-item{display:flex;flex-direction:column;gap:3px}
+.d-bl{font-size:10px;color:var(--text3);letter-spacing:1px}
+.d-bv{font-size:14px;font-weight:700;color:var(--gold2)}
+.d-bv.sm{font-size:12px;color:var(--silver)}
+.d-section{margin:0 16px 12px;background:rgba(180,145,60,.04);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.d-row{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-bottom:1px solid rgba(180,145,60,.07)}
+.d-row:last-child{border-bottom:none}
+.d-label{font-size:10px;color:var(--text3);font-weight:700;width:65px;flex-shrink:0;letter-spacing:1px;padding-top:1px}
+.d-val{font-size:13px;color:var(--text);flex:1;line-height:1.6;word-break:break-all}
+.d-val.phone{color:var(--gold);font-weight:600}
+.d-val.memo{white-space:pre-wrap;color:var(--text2);font-size:12px}
+.d-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 28px}
+.d-btn{border:none;border-radius:8px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.d-edit{background:linear-gradient(135deg,var(--gold3),var(--gold));color:#04080f}
+.d-del{background:rgba(231,76,60,.12);color:var(--red);border:1px solid rgba(231,76,60,.3)}
+
+/* 폼 */
+.form-body{padding:14px 16px 32px;display:flex;flex-direction:column;gap:13px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.fi,.fsel,.fta{background:rgba(180,145,60,.06);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;outline:none;font-family:inherit;width:100%;transition:border-color .15s}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--gold);background:rgba(180,145,60,.1)}
+.fi::placeholder,.fta::placeholder{color:rgba(180,145,60,.3)}
+.fsel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c9a84c' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.fsel option{background:#0a1628}
+.fta{resize:none;min-height:72px;line-height:1.6}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.type-row{display:flex;gap:8px}
+.type-opt{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(180,145,60,.06);border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);transition:all .15s}
+.type-opt.db-sel{background:rgba(93,173,226,.1);border-color:rgba(93,173,226,.4);color:var(--blue)}
+.type-opt.ref-sel{background:rgba(155,89,182,.1);border-color:rgba(155,89,182,.4);color:var(--purple)}
+.form-section{background:rgba(180,145,60,.05);border:1px solid rgba(180,145,60,.2);border-radius:10px;padding:12px 13px;display:flex;flex-direction:column;gap:11px}
+.form-section-title{font-size:10px;color:var(--text3);letter-spacing:2px;font-weight:700;text-transform:uppercase}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.p-chip{display:flex;align-items:center;gap:6px;background:rgba(180,145,60,.06);border:1px solid var(--border);border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);transition:all .15s;user-select:none}
+.p-chip.sel{background:rgba(180,145,60,.15);border-color:var(--gold);color:var(--gold)}
+.p-check{width:14px;height:14px;border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .15s}
+.p-chip.sel .p-check{background:var(--gold);border-color:var(--gold);color:#04080f}
+.custom-row{display:flex;gap:7px}
+.add-p-btn{background:rgba(180,145,60,.15);border:1px solid var(--border);color:var(--gold);border-radius:8px;padding:0 14px;font-size:12px;cursor:pointer;flex-shrink:0;font-family:inherit;white-space:nowrap;height:42px}
+.f-submit{background:linear-gradient(135deg,var(--gold3),var(--gold),var(--gold2));border:none;color:#04080f;border-radius:8px;padding:14px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:2px;width:100%;margin-top:4px;transition:opacity .15s}
+.f-submit:active{opacity:.85}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy3);border:1px solid var(--border2);color:var(--gold);border-radius:20px;padding:10px 20px;font-size:12px;font-weight:600;z-index:400;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;letter-spacing:1px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<!-- ══ SCENE 1: 인트로 ══ -->
+<div class="scene s1" id="s1">
+  <div class="glow-bg"></div>
+  <div class="lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+  <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+  <div class="logo-wrap">
+    <div class="monogram">JK</div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+    <div class="company-name">JUNGKYEOM</div>
+    <div class="s1-sub">Financial &nbsp;Partners</div>
+  </div>
+  <div class="enter-wrap">
+    <button class="enter-btn" onclick="goToName()">ENTER</button>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<!-- ══ SCENE 2: 유기찬 ══ -->
+<div class="scene s2" id="s2">
+  <div class="name-glow"></div>
+  <div class="name-line top" id="lineTop"></div>
+  <div class="name-line bottom" id="lineBot"></div>
+  <div class="name-kr" id="nameKr">유기찬</div>
+  <div class="name-sub2" id="nameSub">JUNGKYEOM &nbsp;·&nbsp; FINANCIAL PARTNERS</div>
+</div>
+
+<!-- ══ SCENE 3: 고객 관리 앱 ══ -->
+<div class="scene s3" id="s3">
+
+  <div class="app-header">
+    <div class="header-top">
+      <div class="header-logo">
+        <div class="header-jk">JK</div>
+        <div>
+          <div class="header-title">고객 관리</div>
+          <div class="header-sub">FINANCIAL PARTNERS</div>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="icon-btn" onclick="exportData()" title="내보내기">📤</button>
+        <button class="icon-btn" onclick="importData()" title="가져오기">📥</button>
+      </div>
+    </div>
+    <div class="header-stat">
+      <div class="hstat">전체 <strong id="statTotal">0</strong>명</div>
+      <div class="hstat">🔵 DB <strong id="statDb">0</strong></div>
+      <div class="hstat">🟣 소개 <strong id="statRef">0</strong></div>
+      <div class="hstat">✅ 계약 <strong id="statContract">0</strong></div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="search" placeholder="🔍  이름 · 연락처 · 소개인 검색" oninput="renderList()" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="view-tabs">
+    <button class="vtab active" data-v="list" onclick="setView(this)">📋 목록</button>
+    <button class="vtab" data-v="ref" onclick="setView(this)">🌳 소개 관계도</button>
+  </div>
+
+  <div id="listView" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+    <div class="filter-tabs">
+      <div class="ftab active" data-f="전체" onclick="setFilter(this)">전체</div>
+      <div class="ftab" data-f="DB고객" onclick="setFilter(this)">🔵 DB고객</div>
+      <div class="ftab" data-f="소개고객" onclick="setFilter(this)">🟣 소개고객</div>
+      <div class="ftab" data-f="상담예정" onclick="setFilter(this)">📅 상담예정</div>
+      <div class="ftab" data-f="진행중" onclick="setFilter(this)">🔄 진행중</div>
+      <div class="ftab" data-f="계약완료" onclick="setFilter(this)">✅ 계약완료</div>
+      <div class="ftab" data-f="보류" onclick="setFilter(this)">⏸ 보류</div>
+    </div>
+    <div class="list-meta">
+      <div class="sort-btns">
+        <button class="sort-btn active" data-s="recent" onclick="setSort(this)">최근순</button>
+        <button class="sort-btn" data-s="name" onclick="setSort(this)">이름순</button>
+        <button class="sort-btn" data-s="date" onclick="setSort(this)">상담일순</button>
+      </div>
+      <span id="listCount" style="color:var(--text3);font-size:11px"></span>
+    </div>
+    <div class="list-area" id="listArea"></div>
+  </div>
+
+  <div class="ref-view" id="refView"></div>
+  <button class="fab" onclick="openAdd()">＋</button>
+</div>
+
+<!-- 오버레이 -->
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+
+<!-- 상세 패널 -->
+<div class="panel" id="detailPanel">
+  <div class="panel-handle"></div>
+  <div class="panel-header"><span class="panel-title">고객 정보</span><button class="panel-close" onclick="closePanel()">✕</button></div>
+  <div id="detailBody"></div>
+</div>
+
+<!-- 폼 패널 -->
+<div class="panel" id="formPanel">
+  <div class="panel-handle"></div>
+  <div class="panel-header"><span class="panel-title" id="formTitle">고객 추가</span><button class="panel-close" onclick="closePanel()">✕</button></div>
+  <div class="form-body">
+    <input type="hidden" id="fId">
+    <div class="frow">
+      <div class="fg"><label class="fl">고객명 *</label><input class="fi" id="fName" placeholder="홍길동"></div>
+      <div class="fg"><label class="fl">성별</label><select class="fsel" id="fGender"><option value="">선택</option><option value="남">남성</option><option value="여">여성</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">연락처</label><input class="fi" id="fPhone" type="tel" placeholder="010-0000-0000" oninput="fmtPhone(this)"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">생년월일</label><input class="fi" id="fBirth" type="date"></div>
+      <div class="fg"><label class="fl">직업</label><input class="fi" id="fJob" placeholder="직장인..."></div>
+    </div>
+    <div class="fg">
+      <label class="fl">고객 유형</label>
+      <div class="type-row">
+        <label class="type-opt" id="typeDbOpt" onclick="selectType('DB고객')">🔵 DB고객</label>
+        <label class="type-opt" id="typeRefOpt" onclick="selectType('소개고객')">🟣 소개고객</label>
+      </div>
+      <input type="hidden" id="fType" value="DB고객">
+    </div>
+    <div class="fg" id="refPersonWrap">
+      <label class="fl">소개인 이름</label>
+      <input class="fi" id="fRefPerson" placeholder="소개해 준 사람 이름">
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">상담 상태</label>
+        <select class="fsel" id="fStatus">
+          <option value="상담예정">📅 상담예정</option><option value="진행중">🔄 진행중</option>
+          <option value="계약완료">✅ 계약완료</option><option value="보류">⏸ 보류</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">상담 예정일</label><input class="fi" id="fDate" type="date"></div>
+    </div>
+    <div class="fg">
+      <label class="fl">관심 보험 상품</label>
+      <div class="product-grid" id="productGrid">
+        <div class="p-chip" data-p="종신보험" onclick="toggleP(this)"><span class="p-check"></span>종신보험</div>
+        <div class="p-chip" data-p="건강보험" onclick="toggleP(this)"><span class="p-check"></span>건강보험</div>
+        <div class="p-chip" data-p="암보험" onclick="toggleP(this)"><span class="p-check"></span>암보험</div>
+        <div class="p-chip" data-p="실손보험" onclick="toggleP(this)"><span class="p-check"></span>실손보험</div>
+        <div class="p-chip" data-p="연금보험" onclick="toggleP(this)"><span class="p-check"></span>연금보험</div>
+        <div class="p-chip" data-p="저축보험" onclick="toggleP(this)"><span class="p-check"></span>저축보험</div>
+        <div class="p-chip" data-p="어린이보험" onclick="toggleP(this)"><span class="p-check"></span>어린이보험</div>
+        <div class="p-chip" data-p="운전자보험" onclick="toggleP(this)"><span class="p-check"></span>운전자보험</div>
+      </div>
+      <div class="custom-row" style="margin-top:6px">
+        <input class="fi" id="fPOther" placeholder="기타 상품 직접 입력" style="flex:1">
+        <button class="add-p-btn" onclick="addCustomP()">추가</button>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">💳 계좌 · 청구 정보</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">은행명</label><input class="fi" id="fBank" placeholder="국민, 신한..."></div>
+        <div class="fg"><label class="fl">계좌번호</label><input class="fi" id="fAccount" placeholder="000-000-000000"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">청구일</label>
+          <select class="fsel" id="fBillDay">
+            <option value="">선택</option>
+            <option>1일</option><option>5일</option><option>10일</option>
+            <option>15일</option><option>20일</option><option>25일</option><option>말일</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">월 납입액</label><input class="fi" id="fPremium" type="tel" placeholder="100,000" oninput="fmtMoney(this)"></div>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">메모</label><textarea class="fta" id="fMemo" placeholder="상담 내용, 특이사항 등..."></textarea></div>
+    <button class="f-submit" onclick="saveCustomer()">SAVE</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(this)">
+
+<script>
+// ══ 파티클 ══
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d')
+let W,H,particles=[]
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize)
+function initP(){particles=[];const n=Math.floor(W*H/9000);for(let i=0;i<n;i++)particles.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,o:Math.random()*.6+.1,speed:Math.random()*.3+.05,drift:(Math.random()-.5)*.2,pulse:Math.random()*Math.PI*2,gold:Math.random()>.6})}
+initP()
+function drawP(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.pulse+=.02;p.y-=p.speed;p.x+=p.drift;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}if(p.x<-5)p.x=W+5;if(p.x>W+5)p.x=-5;const o=p.o*(.6+.4*Math.sin(p.pulse));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.gold?`rgba(200,165,60,${o})`:`rgba(180,200,240,${o*.5})`;ctx.fill()});requestAnimationFrame(drawP)}
+drawP()
+
+// ══ 씬 전환 ══
+function goToName(){
+  const s1=document.getElementById('s1'),s2=document.getElementById('s2')
+  s1.classList.add('hidden')
+  setTimeout(()=>{
+    s2.classList.add('active')
+    setTimeout(()=>{document.getElementById('lineTop').classList.add('expand');document.getElementById('lineBot').classList.add('expand')},300)
+    setTimeout(()=>{document.getElementById('nameKr').classList.add('show');spawnSparks()},700)
+    setTimeout(()=>{document.getElementById('nameSub').classList.add('show')},1100)
+    setTimeout(goToApp, 2800)
+  },700)
+}
+
+function goToApp(){
+  const s2=document.getElementById('s2'),s3=document.getElementById('s3')
+  s2.style.opacity='0';s2.style.transition='opacity .9s ease'
+  setTimeout(()=>{
+    s2.style.display='none'
+    s3.classList.add('active')
+    document.body.style.overflow='auto'
+    init()
+  },900)
+}
+
+function spawnSparks(){
+  const cx=window.innerWidth/2,cy=window.innerHeight/2
+  for(let i=0;i<20;i++){
+    const sp=document.createElement('div')
+    sp.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:3px;height:3px;border-radius:50%;background:#c9a84c;z-index:999;pointer-events:none;animation:sparkFly 1.2s ease-out forwards;animation-delay:${Math.random()*.3}s;--tx:${Math.cos(Math.random()*Math.PI*2)*(Math.random()*120+40)}px;--ty:${Math.sin(Math.random()*Math.PI*2)*(Math.random()*120+40)}px`
+    document.head.insertAdjacentHTML('beforeend',`<style>@keyframes sparkFly{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--tx),var(--ty))}}</style>`)
+    document.body.appendChild(sp);setTimeout(()=>sp.remove(),1500)
+  }
+}
+
+// ══ 앱 데이터 ══
+const KEY='jk_customers_v1'
+let customers=[],currentFilter='전체',currentSort='recent',currentView='list',editingId=null
+const BASE_PRODS=['종신보험','건강보험','암보험','실손보험','연금보험','저축보험','어린이보험','운전자보험']
+
+function init(){try{customers=JSON.parse(localStorage.getItem(KEY))||[]}catch{customers=[]};selectType('DB고객');renderList()}
+function saveData(){localStorage.setItem(KEY,JSON.stringify(customers))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmtDate(d){if(!d)return '';const p=d.split('-');return p.length===3?`${p[0]}.${p[1]}.${p[2]}.`:d}
+function getAge(b){if(!b)return '';const a=new Date(b),n=new Date();let age=n.getFullYear()-a.getFullYear();const m=n.getMonth()-a.getMonth();if(m<0||(m===0&&n.getDate()<a.getDate()))age--;return age+'세'}
+function getSC(s){return s==='상담예정'?'s-상담예정':s==='진행중'?'s-진행중':s==='계약완료'?'s-계약완료':'s-보류'}
+function getDDay(d){const diff=Math.ceil((new Date(d)-new Date(today()))/86400000);if(diff<0)return{txt:`D+${Math.abs(diff)}`,urgent:false};if(diff===0)return{txt:'D-Day',urgent:true};if(diff<=3)return{txt:`D-${diff}`,urgent:true};return{txt:`D-${diff}`,urgent:false}}
+function fmtPhone(el){let v=el.value.replace(/\D/g,'');el.value=v.length<=3?v:v.length<=7?v.slice(0,3)+'-'+v.slice(3):v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7,11)}
+function fmtMoney(el){let v=el.value.replace(/[^0-9]/g,'');el.value=v?Number(v).toLocaleString():''}
+
+function selectType(type){
+  document.getElementById('fType').value=type
+  document.getElementById('typeDbOpt').className='type-opt'+(type==='DB고객'?' db-sel':'')
+  document.getElementById('typeRefOpt').className='type-opt'+(type==='소개고객'?' ref-sel':'')
+  document.getElementById('refPersonWrap').style.opacity=type==='소개고객'?'1':'0.4'
+}
+
+function updateStats(){
+  document.getElementById('statTotal').textContent=customers.length
+  document.getElementById('statDb').textContent=customers.filter(c=>c.type==='DB고객').length
+  document.getElementById('statRef').textContent=customers.filter(c=>c.type==='소개고객').length
+  document.getElementById('statContract').textContent=customers.filter(c=>c.status==='계약완료').length
+}
+
+function renderList(){
+  updateStats()
+  const q=document.getElementById('searchInput').value.toLowerCase().trim()
+  let list=customers.filter(c=>{
+    if(currentFilter==='DB고객'||currentFilter==='소개고객'){if(c.type!==currentFilter)return false}
+    else if(currentFilter!=='전체'&&c.status!==currentFilter)return false
+    if(!q)return true
+    return(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q)||(c.refPerson||'').toLowerCase().includes(q)||(c.products||[]).some(p=>p.toLowerCase().includes(q))||(c.memo||'').toLowerCase().includes(q)
+  })
+  list=[...list].sort((a,b)=>{
+    if(currentSort==='name')return(a.name||'').localeCompare(b.name||'','ko')
+    if(currentSort==='date'){if(!a.consultDate&&!b.consultDate)return 0;if(!a.consultDate)return 1;if(!b.consultDate)return -1;return a.consultDate.localeCompare(b.consultDate)}
+    return(b.createdAt||0)-(a.createdAt||0)
+  })
+  document.getElementById('listCount').textContent=list.length+'건'
+  const area=document.getElementById('listArea')
+  if(list.length===0){area.innerHTML=`<div class="empty-state"><div class="empty-icon">${q?'🔍':'📋'}</div><p style="font-size:13px;line-height:1.7">${q?`"${q}"에 해당하는 고객이 없습니다.`:'아직 등록된 고객이 없습니다.<br>+ 버튼을 눌러 추가해보세요.'}</p></div>`;return}
+  area.innerHTML=list.map(c=>{
+    const tags=(c.products||[]).slice(0,3).map(p=>`<span class="c-tag">${p}</span>`).join('')+((c.products||[]).length>3?`<span class="c-tag">+${c.products.length-3}</span>`:'')
+    const dd=c.consultDate?getDDay(c.consultDate):null
+    const isRef=c.type==='소개고객'
+    const hasBilling=c.bank||c.account||c.premium
+    return `<div class="c-card" onclick="openDetail('${c.id}')">
+      <div class="c-card-top">
+        <div class="c-avatar ${isRef?'ref':'db'}">${(c.name||'?')[0]}</div>
+        <div class="c-info">
+          <div class="c-name-row">
+            <span class="c-name">${c.name||'이름없음'}</span>
+            <span class="s-badge ${getSC(c.status)}">${c.status||'미설정'}</span>
+            <span class="type-badge ${isRef?'type-ref':'type-db'}">${isRef?'🟣소개':'🔵DB'}</span>
+          </div>
+          <div class="c-sub">
+            ${c.gender?`<span>${c.gender==='남'?'👨':'👩'} ${c.gender}</span>`:''}
+            ${c.gender&&(c.birth||c.phone)?'<span class="c-dot">·</span>':''}
+            ${c.birth?`<span>${getAge(c.birth)}</span>`:''}
+            ${c.birth&&c.phone?'<span class="c-dot">·</span>':''}
+            ${c.phone?`<span>📞 ${c.phone}</span>`:''}
+          </div>
+          ${isRef&&c.refPerson?`<div class="c-ref-row">🟣 <span>${c.refPerson}</span> 님 소개</div>`:''}
+          ${tags?`<div class="c-tags">${tags}</div>`:''}
+        </div>
+      </div>
+      ${hasBilling?`<div class="billing-box">
+        ${c.bank||c.account?`<div class="billing-item"><span class="billing-label">💳 계좌</span><span class="billing-val account">${c.bank||''} ${c.account||''}</span></div>`:''}
+        ${c.billDay?`<div class="billing-item"><span class="billing-label">📅 청구일</span><span class="billing-val">${c.billDay}</span></div>`:''}
+        ${c.premium?`<div class="billing-item"><span class="billing-label">💰 월납입</span><span class="billing-val">${c.premium}원</span></div>`:''}
+      </div>`:''}
+      ${(c.consultDate||c.memo)?`<div class="c-footer">
+        ${c.consultDate?`<span>📅 ${fmtDate(c.consultDate)}</span>${dd?`<span class="dday ${dd.urgent?'urgent':''}">${dd.txt}</span>`:''}`:''}
+        ${c.memo?`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)">📝 ${c.memo.split('\n')[0]}</span>`:''}
+      </div>`:''}
+    </div>`
+  }).join('')
+  if(currentView==='ref')renderRefView()
+}
+
+function renderRefView(){
+  const rv=document.getElementById('refView')
+  const refs=customers.filter(c=>c.type==='소개고객')
+  if(!refs.length){rv.innerHTML=`<div class="empty-state" style="padding:60px 20px"><div class="empty-icon">🌳</div><p style="font-size:13px;line-height:1.7">소개고객이 없습니다.<br>고객 추가 시 유형을 "소개고객"으로 선택하세요.</p></div>`;return}
+  const groups={}
+  refs.forEach(c=>{const k=c.refPerson||'소개인 미입력';if(!groups[k])groups[k]=[];groups[k].push(c)})
+  rv.innerHTML=Object.entries(groups).map(([ref,list])=>`
+    <div class="ref-group">
+      <div class="ref-group-header">
+        <span style="font-size:18px">🟣</span>
+        <span class="ref-group-name">${ref}</span>
+        <span class="ref-group-count">${list.length}명 소개</span>
+        <span class="ref-source">소개인</span>
+      </div>
+      <div class="ref-children">
+        ${list.map(c=>`<div class="ref-child" onclick="openDetail('${c.id}')">
+          <span class="ref-tree-icon">└─</span>
+          <div class="c-avatar ref" style="width:32px;height:32px;font-size:13px">${(c.name||'?')[0]}</div>
+          <span class="ref-child-name">${c.name}</span>
+          <span class="s-badge ${getSC(c.status)}" style="font-size:9px">${c.status}</span>
+          <span class="ref-child-info">${c.phone||''}</span>
+        </div>`).join('')}
+      </div>
+    </div>`).join('')
+}
+
+function openDetail(id){
+  const c=customers.find(x=>x.id===id);if(!c)return
+  const isRef=c.type==='소개고객'
+  const prods=(c.products||[]).map(p=>`<span class="c-tag" style="font-size:12px;padding:3px 9px">${p}</span>`).join('')
+  const hasBilling=c.bank||c.account||c.premium||c.billDay
+  document.getElementById('detailBody').innerHTML=`
+    <div class="d-top">
+      <div class="d-avatar ${isRef?'ref':'db'}">${(c.name||'?')[0]}</div>
+      <div class="d-name">${c.name||'이름없음'}</div>
+      <div class="d-badges">
+        <span class="s-badge ${getSC(c.status)}" style="font-size:11px;padding:3px 12px">${c.status}</span>
+        <span class="type-badge ${isRef?'type-ref':'type-db'}" style="font-size:11px;padding:3px 12px">${isRef?'🟣 소개고객':'🔵 DB고객'}</span>
+      </div>
+    </div>
+    ${hasBilling?`<div class="d-billing">
+      <div class="d-billing-title">💳 계좌 · 청구 정보</div>
+      <div class="d-billing-grid">
+        ${c.bank||c.account?`<div class="d-billing-item"><span class="d-bl">계좌</span><span class="d-bv sm">${c.bank||''} ${c.account||''}</span></div>`:''}
+        ${c.billDay?`<div class="d-billing-item"><span class="d-bl">청구일</span><span class="d-bv">${c.billDay}</span></div>`:''}
+        ${c.premium?`<div class="d-billing-item"><span class="d-bl">월납입액</span><span class="d-bv">${c.premium}원</span></div>`:''}
+      </div>
+    </div>`:''}
+    <div class="d-section">
+      ${c.phone?`<div class="d-row"><span class="d-label">📞 연락처</span><a href="tel:${c.phone}" class="d-val phone">${c.phone}</a></div>`:''}
+      ${c.birth?`<div class="d-row"><span class="d-label">🎂 생년월일</span><span class="d-val">${fmtDate(c.birth)} (${getAge(c.birth)})</span></div>`:''}
+      ${c.job?`<div class="d-row"><span class="d-label">💼 직업</span><span class="d-val">${c.job}</span></div>`:''}
+      ${isRef&&c.refPerson?`<div class="d-row"><span class="d-label">🟣 소개인</span><span class="d-val" style="color:rgba(155,89,182,.9);font-weight:600">${c.refPerson} 님 소개</span></div>`:''}
+      ${c.consultDate?`<div class="d-row"><span class="d-label">📅 상담일정</span><span class="d-val">${fmtDate(c.consultDate)} <strong style="color:var(--gold)">${getDDay(c.consultDate).txt}</strong></span></div>`:''}
+    </div>
+    ${prods?`<div style="padding:0 16px 12px"><div style="font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:7px">관심 상품</div><div style="display:flex;flex-wrap:wrap;gap:5px">${prods}</div></div>`:''}
+    ${c.memo?`<div class="d-section"><div class="d-row"><span class="d-label">📝 메모</span><span class="d-val memo">${c.memo}</span></div></div>`:''}
+    <div class="d-actions">
+      <button class="d-btn d-edit" onclick="openEdit('${id}')">✏️ 수정</button>
+      <button class="d-btn d-del" onclick="del('${id}')">🗑️ 삭제</button>
+    </div>`
+  openPanel('detailPanel')
+}
+
+function openAdd(){editingId=null;document.getElementById('formTitle').textContent='고객 추가';clearForm();openPanel('formPanel')}
+function openEdit(id){const c=customers.find(x=>x.id===id);if(!c)return;editingId=id;document.getElementById('formTitle').textContent='고객 수정';closePanel();setTimeout(()=>{fillForm(c);openPanel('formPanel')},300)}
+function clearForm(){
+  ['fId','fName','fPhone','fBirth','fJob','fMemo','fPOther','fBank','fAccount','fPremium','fRefPerson'].forEach(id=>document.getElementById(id).value='')
+  document.getElementById('fGender').value='';document.getElementById('fStatus').value='상담예정';document.getElementById('fDate').value='';document.getElementById('fBillDay').value=''
+  document.querySelectorAll('.p-chip').forEach(el=>{el.classList.remove('sel');el.querySelector('.p-check').textContent=''})
+  document.querySelectorAll('.p-chip[data-custom]').forEach(el=>el.remove())
+  selectType('DB고객')
+}
+function fillForm(c){
+  document.getElementById('fId').value=c.id;document.getElementById('fName').value=c.name||'';document.getElementById('fGender').value=c.gender||'';document.getElementById('fPhone').value=c.phone||'';document.getElementById('fBirth').value=c.birth||'';document.getElementById('fJob').value=c.job||'';document.getElementById('fStatus').value=c.status||'상담예정';document.getElementById('fDate').value=c.consultDate||'';document.getElementById('fMemo').value=c.memo||'';document.getElementById('fBank').value=c.bank||'';document.getElementById('fAccount').value=c.account||'';document.getElementById('fPremium').value=c.premium||'';document.getElementById('fBillDay').value=c.billDay||'';document.getElementById('fRefPerson').value=c.refPerson||''
+  selectType(c.type||'DB고객')
+  document.querySelectorAll('.p-chip[data-custom]').forEach(el=>el.remove())
+  document.querySelectorAll('.p-chip').forEach(el=>{const s=(c.products||[]).includes(el.dataset.p);el.classList.toggle('sel',s);el.querySelector('.p-check').textContent=s?'✓':''})
+  ;(c.products||[]).filter(p=>!BASE_PRODS.includes(p)).forEach(p=>addCustomChip(p,true))
+}
+function toggleP(el){el.classList.toggle('sel');el.querySelector('.p-check').textContent=el.classList.contains('sel')?'✓':''}
+function addCustomP(){const v=document.getElementById('fPOther').value.trim();if(!v)return;addCustomChip(v,true);document.getElementById('fPOther').value=''}
+function addCustomChip(name,sel){
+  const grid=document.getElementById('productGrid')
+  if([...grid.querySelectorAll('.p-chip')].find(el=>el.dataset.p===name))return
+  const el=document.createElement('div');el.className='p-chip'+(sel?' sel':'');el.dataset.p=name;el.dataset.custom='1';el.onclick=()=>toggleP(el)
+  el.innerHTML=`<span class="p-check">${sel?'✓':''}</span>${name}`;grid.appendChild(el)
+}
+function getSelProds(){return[...document.querySelectorAll('.p-chip.sel')].map(el=>el.dataset.p)}
+function saveCustomer(){
+  const name=document.getElementById('fName').value.trim();if(!name){showToast('고객명을 입력해주세요');return}
+  const data={id:editingId||uid(),name,gender:document.getElementById('fGender').value,phone:document.getElementById('fPhone').value,birth:document.getElementById('fBirth').value,job:document.getElementById('fJob').value,status:document.getElementById('fStatus').value,consultDate:document.getElementById('fDate').value,products:getSelProds(),memo:document.getElementById('fMemo').value,type:document.getElementById('fType').value,refPerson:document.getElementById('fRefPerson').value,bank:document.getElementById('fBank').value,account:document.getElementById('fAccount').value,premium:document.getElementById('fPremium').value,billDay:document.getElementById('fBillDay').value,createdAt:editingId?(customers.find(c=>c.id===editingId)?.createdAt||Date.now()):Date.now(),updatedAt:Date.now()}
+  if(editingId){const i=customers.findIndex(c=>c.id===editingId);if(i!==-1)customers[i]=data}else customers.unshift(data)
+  saveData();closePanel();renderList();showToast(editingId?'✅ 수정되었습니다':'✅ 추가되었습니다')
+}
+function del(id){if(!confirm('삭제하시겠습니까?'))return;customers=customers.filter(c=>c.id!==id);saveData();closePanel();renderList();showToast('🗑️ 삭제되었습니다')}
+function setView(el){document.querySelectorAll('.vtab').forEach(t=>t.classList.remove('active'));el.classList.add('active');currentView=el.dataset.v;document.getElementById('listView').style.display=currentView==='list'?'flex':'none';const rv=document.getElementById('refView');rv.classList.toggle('show',currentView==='ref');if(currentView==='ref')renderRefView()}
+function setFilter(el){document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));el.classList.add('active');currentFilter=el.dataset.f;renderList()}
+function setSort(el){document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');currentSort=el.dataset.s;renderList()}
+let curPanel=null
+function openPanel(id){if(curPanel)document.getElementById(curPanel).classList.remove('show');curPanel=id;document.getElementById('overlay').classList.add('show');document.getElementById(id).classList.add('show')}
+function closePanel(){if(curPanel)document.getElementById(curPanel).classList.remove('show');document.getElementById('overlay').classList.remove('show');curPanel=null}
+function exportData(){const blob=new Blob([JSON.stringify(customers,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`JK_고객_${today()}.json`;a.click();showToast('📤 저장되었습니다')}
+function importData(){document.getElementById('importFile').click()}
+function handleImport(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const data=JSON.parse(e.target.result);if(!Array.isArray(data))throw new Error();if(!confirm(`${data.length}명 가져올까요?`))return;const ids=new Set(customers.map(c=>c.id));data.forEach(c=>{if(!ids.has(c.id))customers.push(c)});saveData();renderList();showToast(`✅ ${data.length}명 추가됨`)}catch{showToast('❌ 올바른 파일이 아닙니다')}};reader.readAsText(file);input.value=''}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+</script>
+</body>
+</html>
